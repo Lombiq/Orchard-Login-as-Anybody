@@ -20,10 +20,10 @@ public sealed class UserSwitcherDisplayDriver : DisplayDriver<User>
         _authorizationService = authorizationService;
     }
 
-    public override async Task<IDisplayResult> DisplayAsync(User model, BuildDisplayContext context) =>
-        _hca.HttpContext?.User != null &&
-        _hca.HttpContext.User.Identity.Name != model.UserName &&
-        await _authorizationService.AuthorizeAsync(_hca.HttpContext.User, LoginAsAnybodyPermissions.LoginAsAnybody)
+    public override async Task<IDisplayResult?> DisplayAsync(User model, BuildDisplayContext context) =>
+        _hca.HttpContext?.User is { Identity: { } identity } user &&
+        identity.Name != model.UserName &&
+        await _authorizationService.AuthorizeAsync(user, LoginAsAnybodyPermissions.LoginAsAnybody)
             ? Initialize<SummaryAdminUserViewModel>("UserSwitcherButton", summaryModel => summaryModel.User = model)
                 .Location("SummaryAdmin", "Actions:2")
             : null;
